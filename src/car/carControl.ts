@@ -241,3 +241,38 @@ export const deleteCar = async (req: Request, res: Response) => {
       res.status(500).json({ error: "Failed to delete" });
    }
 };
+
+// Get Cars by Owner ID
+export const getCarsByOwnerId = async (req: Request, res: Response) => {
+   try {
+      const ownerId = Number(req.params.ownerId);
+      const cars = await carModel.find({ ownerId });
+      res.json(cars);
+   } catch (err) {
+      res.status(500).json({ error: "Failed to fetch cars by ownerId" });
+   }
+};
+
+// Get Cars by Location
+export const getCarsByLocation = async (req: Request, res: Response) => {
+   try {
+      const location = req.params.location;
+      const cars = await carModel.find({ location });
+      res.json(cars);
+   } catch (err) {
+      res.status(500).json({ error: "Failed to fetch cars by location" });
+   }
+};
+
+// Search Cars by Location
+export const searchCarsByLocation = async (req: Request, res: Response) => {
+   try {
+      const keyword = req.params.key;
+      const cars = await carModel.find({
+         location: { $regex: keyword, $options: "i" },
+      });
+      res.json(cars);
+   } catch (err) {
+      res.status(500).json({ error: "Failed to search cars by location" });
+   }
+};

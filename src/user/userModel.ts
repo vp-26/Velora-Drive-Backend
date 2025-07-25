@@ -3,9 +3,10 @@ import { User } from "./userTypes";
 
 const userSchema = new mongoose.Schema<User>(
    {
-      _id: {
+      userId: {
          type: Number,
          required: true,
+         unique: true,
       },
       name: {
          type: String,
@@ -29,7 +30,16 @@ const userSchema = new mongoose.Schema<User>(
          required: true,
       },
    },
-   { timestamps: true, _id: false }
+   {
+      timestamps: true,
+      toJSON: {
+         transform: function (_doc, ret: any) {
+            delete ret._id;
+            delete ret.__v;
+            return ret;
+         },
+      },
+   }
 );
 
 export default mongoose.model<User>("User", userSchema);

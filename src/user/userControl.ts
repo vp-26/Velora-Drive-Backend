@@ -29,10 +29,15 @@ const createUser = async (req: Request, res: Response, next: NextFunction) => {
          { new: true, upsert: true }
       );
 
+      if (!counter) {
+         console.error("Counter not found or failed to create");
+         return next(createHttpError(500, "Counter error"));
+      }
+
       const hashedPassword = await bcrypt.hash(password, 10);
 
       const newUser = await userModel.create({
-         _id: counter?.seq,
+         userId: counter?.seq,
          name,
          userRole,
          mobileNo,
@@ -40,13 +45,13 @@ const createUser = async (req: Request, res: Response, next: NextFunction) => {
          password: hashedPassword,
       });
 
-      const token = sign({ sub: newUser._id }, config.jwtSecret as string, {
+      const token = sign({ sub: newUser.userId }, config.jwtSecret as string, {
          expiresIn: "7d",
       });
 
       res.status(201).json({ accessToken: token });
    } catch (err) {
-      console.error(err);
+      console.error("User Create Error:", err);
       return next(createHttpError(500, "Error creating user"));
    }
 };
@@ -77,7 +82,7 @@ const loginUser = async (req: Request, res: Response, next: NextFunction) => {
    }
 
    try {
-      const token = sign({ sub: user._id }, config.jwtSecret as string, {
+      const token = sign({ sub: user.userId }, config.jwtSecret as string, {
          expiresIn: "7d",
       });
 

@@ -3,9 +3,10 @@ import { Car } from "./carTypes";
 
 const carSchema = new mongoose.Schema<Car>(
    {
-      _id: {
+      carId: {
          type: Number,
          required: true,
+         unique: true,
       },
       carName: {
          type: String,
@@ -38,7 +39,13 @@ const carSchema = new mongoose.Schema<Car>(
    },
    {
       timestamps: true,
-      _id: false,
+      toJSON: {
+         transform: function (_doc, ret: any) {
+            delete ret._id;
+            delete ret.__v;
+            return ret;
+         },
+      },
    }
 );
 

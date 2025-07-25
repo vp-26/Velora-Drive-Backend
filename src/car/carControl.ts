@@ -139,7 +139,7 @@ export const createCar = async (req: Request, res: Response) => {
          format: imageType,
       });
 
-      // Get next numeric ID
+      // Get next numeric carId
       const counter = await Counter.findByIdAndUpdate(
          { _id: "carId" },
          { $inc: { seq: 1 } },
@@ -149,7 +149,7 @@ export const createCar = async (req: Request, res: Response) => {
       const { carName, carBrand, location, carNumber, description } = req.body;
 
       const newCar = new carModel({
-         _id: counter?.seq,
+         carId: counter?.seq,
          carName,
          carBrand,
          location,
@@ -180,7 +180,7 @@ export const getAllCars = async (_req: Request, res: Response) => {
 // READ ONE
 export const getCarById = async (req: Request, res: Response) => {
    try {
-      const car = await carModel.findOne({ _id: Number(req.params.id) });
+      const car = await carModel.findOne({ carId: Number(req.params.id) });
       if (!car) return res.status(404).json({ error: "Car not found" });
       res.json(car);
    } catch (err) {
@@ -191,7 +191,7 @@ export const getCarById = async (req: Request, res: Response) => {
 // UPDATE
 export const updateCar = async (req: Request, res: Response) => {
    try {
-      const car = await carModel.findOne({ _id: Number(req.params.id) });
+      const car = await carModel.findOne({ carId: Number(req.params.id) });
       if (!car) return res.status(404).json({ error: "Car not found" });
 
       const { carName, carBrand, location, carNumber, description } = req.body;
@@ -232,7 +232,7 @@ export const updateCar = async (req: Request, res: Response) => {
 export const deleteCar = async (req: Request, res: Response) => {
    try {
       const car = await carModel.findOneAndDelete({
-         _id: Number(req.params.id),
+         carId: Number(req.params.id),
       });
       if (!car) return res.status(404).json({ error: "Car not found" });
 

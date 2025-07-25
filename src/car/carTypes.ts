@@ -1,5 +1,5 @@
 export interface Car {
-   _id: { type: Number };
+   carId: number;
    carName: string;
    carBrand: string;
    location: string;

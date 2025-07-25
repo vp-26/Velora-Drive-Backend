@@ -3,6 +3,10 @@ import { User } from "./userTypes";
 
 const userSchema = new mongoose.Schema<User>(
    {
+      _id: {
+         type: Number,
+         required: true,
+      },
       name: {
          type: String,
          required: true,
@@ -25,7 +29,7 @@ const userSchema = new mongoose.Schema<User>(
          required: true,
       },
    },
-   { timestamps: true }
+   { timestamps: true, _id: false }
 );
 
 export default mongoose.model<User>("User", userSchema);

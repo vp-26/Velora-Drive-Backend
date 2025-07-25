@@ -5,65 +5,49 @@ import userModel from "./userModel";
 import { sign } from "jsonwebtoken";
 import { config } from "../config/config";
 import { User } from "./userTypes";
+import Counter from "../middelwares/counterModel";
 
 const createUser = async (req: Request, res: Response, next: NextFunction) => {
    const { name, userRole, mobileNo, email, password } = req.body;
 
-   // Validation
    if (!name || !userRole || !mobileNo || !email || !password) {
       return next(createHttpError(400, "All fields are required"));
    }
 
    try {
-      // Database Call and Check if user exists
       const useremail = await userModel.findOne({ email });
-
-      if (useremail) {
-         return next(
-            createHttpError(400, "User already exists with this email.")
-         );
-      }
+      if (useremail) return next(createHttpError(400, "Email already exists"));
 
       const usernumber = await userModel.findOne({ mobileNo });
+      if (usernumber)
+         return next(createHttpError(400, "Number already exists"));
 
-      if (usernumber) {
-         return next(
-            createHttpError(400, "User already exists with this number.")
-         );
-      }
-   } catch (err) {
-      return next(createHttpError(500, "Error while getting user."));
-   }
+      // Get next userId from counter
+      const counter = await Counter.findByIdAndUpdate(
+         { _id: "userId" },
+         { $inc: { seq: 1 } },
+         { new: true, upsert: true }
+      );
 
-   // Hash password
-   const hashedPassword = await bcrypt.hash(password, 10);
+      const hashedPassword = await bcrypt.hash(password, 10);
 
-   let newUser: User;
-
-   try {
-      // Create new user
-      newUser = await userModel.create({
+      const newUser = await userModel.create({
+         _id: counter?.seq,
          name,
          userRole,
          mobileNo,
          email,
          password: hashedPassword,
       });
-   } catch (err) {
-      console.error("Mongoose Create Error:", err);
-      return next(createHttpError(500, "Error while creating user."));
-   }
 
-   try {
-      // Token JWT
       const token = sign({ sub: newUser._id }, config.jwtSecret as string, {
          expiresIn: "7d",
       });
 
-      // Response
       res.status(201).json({ accessToken: token });
    } catch (err) {
-      return next(createHttpError(500, "Error while singing jwt user."));
+      console.error(err);
+      return next(createHttpError(500, "Error creating user"));
    }
 };
 
@@ -102,4 +86,18 @@ const loginUser = async (req: Request, res: Response, next: NextFunction) => {
       return next(createHttpError(500, "Error while singing jwt user."));
    }
 };
-export { createUser, loginUser };
+
+const getAllUsers = async (
+   _req: Request,
+   res: Response,
+   next: NextFunction
+) => {
+   try {
+      const users = await userModel.find().select("-password");
+      res.json(users);
+   } catch (err) {
+      return next(createHttpError(500, "Error fetching users"));
+   }
+};
+
+export { createUser, loginUser, getAllUsers };

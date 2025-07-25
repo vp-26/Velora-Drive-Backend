@@ -1,5 +1,5 @@
 export interface User {
-   _id: string;
+   _id: { type: Number };
    name: string;
    userRole: string;
    mobileNo: number;

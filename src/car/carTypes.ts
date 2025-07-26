@@ -1,4 +1,5 @@
 export interface Car {
+   ownerId: number;
    carId: number;
    carName: string;
    carBrand: string;

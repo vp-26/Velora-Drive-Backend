@@ -127,43 +127,59 @@ export const createCar = async (req: Request, res: Response) => {
       const file = req.file;
       if (!file) return res.status(400).json({ error: "Image required" });
 
-      const filePath = path.resolve(
-         __dirname,
-         "../../public/data/uploads",
-         file.filename
-      );
-      const imageType = file.mimetype.split("/").at(-1);
-      const result = await cloudinary.uploader.upload(filePath, {
-         folder: "car-images",
-         filename_override: file.filename,
-         format: imageType,
-      });
+      const { carName, carBrand, location, carNumber, description, ownerId } =
+         req.body;
+
+      // Upload Image
+      let imageUrl = "";
+      try {
+         const filePath = path.resolve(
+            __dirname,
+            "../../public/data/uploads",
+            file.filename
+         );
+         const imageType = file.mimetype.split("/").at(-1);
+         const result = await cloudinary.uploader.upload(filePath, {
+            folder: "car-images",
+            filename_override: file.filename,
+            format: imageType,
+         });
+         imageUrl = result.secure_url;
+      } catch (uploadErr) {
+         console.error("Image upload failed:", uploadErr);
+         return res.status(500).json({ error: "Image upload failed" });
+      }
 
       // Get next numeric carId
-      const counter = await Counter.findByIdAndUpdate(
-         { _id: "carId" },
-         { $inc: { seq: 1 } },
-         { new: true, upsert: true }
-      );
-
-      const { carName, carBrand, location, carNumber, description } = req.body;
+      let carId = 1;
+      try {
+         const counter = await Counter.findByIdAndUpdate(
+            { _id: "carId" },
+            { $inc: { seq: 1 } },
+            { new: true, upsert: true }
+         );
+         carId = counter?.seq || 1;
+      } catch (counterErr) {
+         console.error("Failed to generate carId:", counterErr);
+         return res.status(500).json({ error: "Failed to generate carId" });
+      }
 
       const newCar = new carModel({
-         carId: counter?.seq,
+         ownerId: Number(ownerId),
+         carId,
          carName,
          carBrand,
          location,
          carNumber,
          description,
-         image: result.secure_url,
+         image: imageUrl,
       });
 
       await newCar.save();
-
       res.status(201).json({ message: "Car created", car: newCar });
    } catch (err) {
-      console.error(err);
-      res.status(500).json({ error: "Server error" });
+      console.error("Car creation failed:", err);
+      res.status(500).json({ error: "Car creation failed" });
    }
 };
 

@@ -3,6 +3,10 @@ import { Car } from "./carTypes";
 
 const carSchema = new mongoose.Schema<Car>(
    {
+      ownerId: {
+         type: Number,
+         required: true,
+      },
       carId: {
          type: Number,
          required: true,

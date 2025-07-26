@@ -36,6 +36,12 @@ const userSchema = new mongoose.Schema<User>(
          transform: function (_doc, ret: any) {
             delete ret._id;
             delete ret.__v;
+
+            if (ret.userRole === "CarOwner") {
+               ret.ownerId = ret.userId;
+               delete ret.userId;
+            }
+
             return ret;
          },
       },

@@ -7,7 +7,12 @@ import { config } from "../config/config";
 import { User } from "./userTypes";
 import Counter from "../middelwares/counterModel";
 
-const createUser = async (req: Request, res: Response, next: NextFunction) => {
+// Register
+export const createUser = async (
+   req: Request,
+   res: Response,
+   next: NextFunction
+) => {
    const { name, userRole, mobileNo, email, password } = req.body;
 
    if (!name || !userRole || !mobileNo || !email || !password) {
@@ -56,7 +61,12 @@ const createUser = async (req: Request, res: Response, next: NextFunction) => {
    }
 };
 
-const loginUser = async (req: Request, res: Response, next: NextFunction) => {
+// Login
+export const loginUser = async (
+   req: Request,
+   res: Response,
+   next: NextFunction
+) => {
    const { email, password } = req.body;
 
    if (!email || !password) {
@@ -92,7 +102,77 @@ const loginUser = async (req: Request, res: Response, next: NextFunction) => {
    }
 };
 
-const getAllUsers = async (
+// Update
+export const updateUser = async (
+   req: Request,
+   res: Response,
+   next: NextFunction
+) => {
+   const { id } = req.params;
+   const { name, userRole, mobileNo, email, password } = req.body;
+
+   try {
+      const user = await userModel.findOne({ userId: Number(id) });
+      if (!user) {
+         return next(createHttpError(404, "User not found"));
+      }
+
+      if (email && email !== user.email) {
+         const existingEmail = await userModel.findOne({ email });
+         if (existingEmail) {
+            return next(createHttpError(400, "Email already in use"));
+         }
+      }
+
+      if (mobileNo && mobileNo !== user.mobileNo) {
+         const existingMobile = await userModel.findOne({ mobileNo });
+         if (existingMobile) {
+            return next(createHttpError(400, "Mobile number already in use"));
+         }
+      }
+
+      user.name = name ?? user.name;
+      user.userRole = userRole ?? user.userRole;
+      user.mobileNo = mobileNo ?? user.mobileNo;
+      user.email = email ?? user.email;
+
+      if (password) {
+         const hashedPassword = await bcrypt.hash(password, 10);
+         user.password = hashedPassword;
+      }
+
+      await user.save();
+      res.status(200).json({ message: "User updated successfully" });
+   } catch (err) {
+      console.error("Update Error:", err);
+      return next(createHttpError(500, "Error updating user"));
+   }
+};
+
+// Delete
+export const deleteUser = async (
+   req: Request,
+   res: Response,
+   next: NextFunction
+) => {
+   const { id } = req.params;
+
+   try {
+      const user = await userModel.findOneAndDelete({ userId: Number(id) });
+
+      if (!user) {
+         return next(createHttpError(404, "User not found"));
+      }
+
+      res.status(200).json({ message: "User deleted successfully" });
+   } catch (err) {
+      console.error("Delete Error:", err);
+      return next(createHttpError(500, "Error deleting user"));
+   }
+};
+
+// getAllUsers
+export const getAllUsers = async (
    _req: Request,
    res: Response,
    next: NextFunction
@@ -105,4 +185,26 @@ const getAllUsers = async (
    }
 };
 
-export { createUser, loginUser, getAllUsers };
+// getUserbyid
+export const getUserById = async (
+   req: Request,
+   res: Response,
+   next: NextFunction
+) => {
+   const { id } = req.params;
+
+   try {
+      const user = await userModel
+         .findOne({ userId: Number(id) })
+         .select("-password");
+
+      if (!user) {
+         return next(createHttpError(404, "User not found"));
+      }
+
+      res.status(200).json(user);
+   } catch (err) {
+      console.error("GetUserById Error:", err);
+      return next(createHttpError(500, "Error fetching user"));
+   }
+};

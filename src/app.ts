@@ -3,6 +3,7 @@ import userRouter from "./user/userRouter";
 import errorHandler from "./middelwares/errorHandler";
 import carRouter from "./car/carRouter";
 import locationRouter from "./location/locationRouter";
+import bookingRouter from "./booking/bookingRoutes";
 
 const app = express();
 app.use(express.json());
@@ -14,9 +15,15 @@ app.get("/", (req, res, next) => {
    next();
 });
 
+app.use((req, res, next) => {
+   console.log(`[${req.method}] ${req.url}`);
+   next();
+});
+
 app.use("/api/car-rent/users", userRouter);
 app.use("/api/car-rent/cars", carRouter);
 app.use("/api/car-rent/location", locationRouter);
+app.use("/api/car-rent/booking", bookingRouter);
 
 app.use(errorHandler);
 export default app;

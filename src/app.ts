@@ -4,6 +4,7 @@ import errorHandler from "./middelwares/errorHandler";
 import carRouter from "./car/carRouter";
 import locationRouter from "./location/locationRouter";
 import bookingRouter from "./booking/bookingRoutes";
+import reviewRouter from "./review/reviewRouter";
 
 const app = express();
 app.use(express.json());
@@ -24,6 +25,7 @@ app.use("/api/car-rent/users", userRouter);
 app.use("/api/car-rent/cars", carRouter);
 app.use("/api/car-rent/location", locationRouter);
 app.use("/api/car-rent/booking", bookingRouter);
+app.use("/api/car-rent/review", reviewRouter);
 
 app.use(errorHandler);
 export default app;

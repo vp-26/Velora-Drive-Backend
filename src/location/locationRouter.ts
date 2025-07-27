@@ -9,6 +9,6 @@ const locationRouter = express.Router();
 
 locationRouter.get("/getAllLocations", getAllLocations);
 locationRouter.post("/addBulkLocations", addBulkLocations);
-locationRouter.delete("/deleteLocationById/:id", deleteLocationById); // ❗Now using DELETE method
+locationRouter.delete("/deleteLocationById/:id", deleteLocationById);
 
 export default locationRouter;

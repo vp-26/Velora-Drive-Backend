@@ -36,10 +36,6 @@ const carSchema = new mongoose.Schema<Car>(
          type: String,
          required: true,
       },
-      createdAt: {
-         type: Date,
-         default: Date.now,
-      },
    },
    {
       timestamps: true,

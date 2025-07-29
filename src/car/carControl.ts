@@ -128,7 +128,8 @@ export const createCar = async (req: Request, res: Response) => {
       const file = req.file;
       if (!file) return res.status(400).json({ error: "Image required" });
 
-      const { carName, carBrand, location, carNumber, description, ownerId } = req.body;
+      const { carName, carBrand, location, carNumber, description, ownerId } =
+         req.body;
 
       // Upload Image
       let imageUrl = "";
@@ -189,7 +190,11 @@ export const getAllCars = async (_req: Request, res: Response) => {
       const cars = await carModel.find();
       res.json({ message: "All cars fetched", result: true, data: cars });
    } catch (err) {
-      res.status(500).json({ message: "Failed to fetch cars", result: false, data: [] });
+      res.status(500).json({
+         message: "Failed to fetch cars",
+         result: false,
+         data: [],
+      });
    }
 };
 
@@ -197,7 +202,10 @@ export const getAllCars = async (_req: Request, res: Response) => {
 export const getCarById = async (req: Request, res: Response) => {
    try {
       const car = await carModel.findOne({ carId: Number(req.params.id) });
-      if (!car) return res.status(404).json({ message: "Car not found", result: false });
+      if (!car)
+         return res
+            .status(404)
+            .json({ message: "Car not found", result: false });
       res.json({ message: "Car fetched", result: true, data: car });
    } catch (err) {
       res.status(500).json({ message: "Failed to fetch car", result: false });
@@ -207,10 +215,34 @@ export const getCarById = async (req: Request, res: Response) => {
 // UPDATE
 export const updateCar = async (req: Request, res: Response) => {
    try {
-      const car = await carModel.findOne({ carId: Number(req.params.id) });
-      if (!car) return res.status(404).json({ message: "Car not found", result: false });
+      const {
+         carId,
+         carName,
+         carBrand,
+         location,
+         carNumber,
+         description,
+         ownerId,
+      } = req.body;
 
-      const { carName, carBrand, location, carNumber, description } = req.body;
+      if (!carId || !ownerId) {
+         return res.status(400).json({
+            message: "carId and ownerId are required in body",
+            result: false,
+            data: [],
+         });
+      }
+
+      const car = await carModel.findOne({ carId: Number(carId) });
+
+      if (!car) {
+         return res.status(404).json({
+            message: "Car not found",
+            result: false,
+            data: [],
+         });
+      }
+
       let imageUrl = car.image;
 
       if (req.file) {
@@ -230,25 +262,42 @@ export const updateCar = async (req: Request, res: Response) => {
          imageUrl = result.secure_url;
       }
 
+      // 🔁 Assign values with fallback to existing
       car.carName = carName || car.carName;
       car.carBrand = carBrand || car.carBrand;
       car.location = location || car.location;
       car.carNumber = carNumber || car.carNumber;
       car.description = description || car.description;
       car.image = imageUrl;
+      car.ownerId = Number(ownerId);
 
       await car.save();
-      res.json({ message: "Car updated", result: true, data: car });
+
+      res.status(200).json({
+         message: "Car updated successfully",
+         result: true,
+         data: [car],
+      });
    } catch (err) {
-      res.status(500).json({ message: "Failed to update", result: false });
+      console.error("Update error:", err);
+      res.status(500).json({
+         message: "Failed to update car",
+         result: false,
+         data: [],
+      });
    }
 };
 
 // DELETE
 export const deleteCar = async (req: Request, res: Response) => {
    try {
-      const car = await carModel.findOneAndDelete({ carId: Number(req.params.id) });
-      if (!car) return res.status(404).json({ message: "Car not found", result: false });
+      const car = await carModel.findOneAndDelete({
+         carId: Number(req.params.id),
+      });
+      if (!car)
+         return res
+            .status(404)
+            .json({ message: "Car not found", result: false });
 
       res.json({ message: "Car deleted", result: true });
    } catch (err) {
@@ -263,7 +312,10 @@ export const getCarsByOwnerId = async (req: Request, res: Response) => {
       const cars = await carModel.find({ ownerId });
       res.json({ message: "Cars by ownerId", result: true, data: cars });
    } catch (err) {
-      res.status(500).json({ message: "Failed to fetch cars by ownerId", result: false });
+      res.status(500).json({
+         message: "Failed to fetch cars by ownerId",
+         result: false,
+      });
    }
 };
 
@@ -274,7 +326,10 @@ export const getCarsByLocation = async (req: Request, res: Response) => {
       const cars = await carModel.find({ location });
       res.json({ message: "Cars by location", result: true, data: cars });
    } catch (err) {
-      res.status(500).json({ message: "Failed to fetch cars by location", result: false });
+      res.status(500).json({
+         message: "Failed to fetch cars by location",
+         result: false,
+      });
    }
 };
 
@@ -287,6 +342,9 @@ export const searchCarsByLocation = async (req: Request, res: Response) => {
       });
       res.json({ message: "Search results", result: true, data: cars });
    } catch (err) {
-      res.status(500).json({ message: "Failed to search cars by location", result: false });
+      res.status(500).json({
+         message: "Failed to search cars by location",
+         result: false,
+      });
    }
 };

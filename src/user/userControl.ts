@@ -108,11 +108,14 @@ export const updateUser = async (
    res: Response,
    next: NextFunction
 ) => {
-   const { id } = req.params;
-   const { name, userRole, mobileNo, email, password } = req.body;
+   const { userId,name, userRole, mobileNo, email, password } = req.body;
+
+    if (!userId) {
+      return next(createHttpError(400, "User ID is required"));
+   }
 
    try {
-      const user = await userModel.findOne({ userId: Number(id) });
+      const user = await userModel.findOne({ userId: userId});
       if (!user) {
          return next(createHttpError(404, "User not found"));
       }
@@ -145,55 +148,6 @@ export const updateUser = async (
       return next(createHttpError(500, "Error updating user"));
    }
 };
-
-// export const updateUser = async (
-//    req: Request,
-//    res: Response,
-//    next: NextFunction
-// ) => {
-//    const { userId, name, userRole, mobileNo, email, password } = req.body;
-
-//    if (!userId) {
-//       return next(createHttpError(400, "User ID is required"));
-//    }
-
-//    try {
-//       const user = await userModel.findOne({ userId: Number(userId) }); 
-//       if (!user) {
-//          return next(createHttpError(404, "User not found"));
-//       }
-
-//       // Check for email conflict
-//       if (email && email !== user.email) {
-//          const existingEmail = await userModel.findOne({ email });
-//          if (existingEmail) {
-//             return next(createHttpError(400, "Email already in use"));
-//          }
-//       }
-
-//       // Update fields conditionally
-//       user.name = name ?? user.name;
-//       user.userRole = userRole ?? user.userRole;
-//       user.mobileNo = mobileNo ?? user.mobileNo;
-//       user.email = email ?? user.email;
-
-//       if (password) {
-//          const hashedPassword = await bcrypt.hash(password, 10);
-//          user.password = hashedPassword;
-//       }
-
-//       await user.save();
-
-//       res.status(200).json({
-//          message: "User updated successfully",
-//          result: true,
-//          data: user,
-//       });
-//    } catch (err) {
-//       console.error("Update Error:", err);
-//       return next(createHttpError(500, "Error updating user"));
-//    }
-// };
 
 
 // Delete

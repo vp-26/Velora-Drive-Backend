@@ -14,7 +14,7 @@ userRouter.post("/register", createUser);
 userRouter.post("/login", loginUser);
 userRouter.get("/getAllUsers", getAllUsers);
 userRouter.get("/getUser/:id", getUserById);
-userRouter.put("/update/:id", updateUser);
+userRouter.put("/update", updateUser);
 userRouter.delete("/delete/:id", deleteUser);
 
 export default userRouter;

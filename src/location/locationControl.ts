@@ -6,10 +6,20 @@ import Counter from "../middelwares/counterModel";
 export const getAllLocations = async (_req: Request, res: Response) => {
    try {
       const locations = await locationModel.find();
-      return res.status(200).json(locations);
+      res.status(200).json({
+         message: locations.length
+            ? "Locations fetched successfully"
+            : "No locations found",
+         result: true,
+         data: locations,
+      });
    } catch (err) {
       console.error("Error fetching locations:", err);
-      return res.status(500).json({ error: "Failed to fetch locations" });
+      res.status(500).json({
+         message: "Failed to fetch locations",
+         result: false,
+         data: null,
+      });
    }
 };
 
@@ -19,7 +29,11 @@ export const addBulkLocations = async (req: Request, res: Response) => {
       const { locations } = req.body;
 
       if (!Array.isArray(locations) || locations.length === 0) {
-         return res.status(400).json({ error: "locations array is required" });
+         return res.status(400).json({
+            message: "locations array is required",
+            result: false,
+            data: null,
+         });
       }
 
       const inserted = [];
@@ -35,7 +49,6 @@ export const addBulkLocations = async (req: Request, res: Response) => {
             continue;
          }
 
-         // Check for existing location by name
          const exists = await locationModel.findOne({ name });
          if (exists) {
             inserted.push({ ...loc, message: "Already exists, skipped" });
@@ -60,12 +73,18 @@ export const addBulkLocations = async (req: Request, res: Response) => {
          inserted.push(newLocation);
       }
 
-      return res
-         .status(201)
-         .json({ message: "Locations processed", data: inserted });
+      return res.status(201).json({
+         message: "Locations processed",
+         result: true,
+         data: inserted,
+      });
    } catch (err) {
       console.error("Error adding locations:", err);
-      return res.status(500).json({ error: "Failed to add locations" });
+      res.status(500).json({
+         message: "Failed to add locations",
+         result: false,
+         data: null,
+      });
    }
 };
 
@@ -75,7 +94,11 @@ export const deleteLocationById = async (req: Request, res: Response) => {
       const id = req.params.id;
 
       if (!id || isNaN(Number(id))) {
-         return res.status(400).json({ error: "Valid Location ID required" });
+         return res.status(400).json({
+            message: "Valid Location ID required",
+            result: false,
+            data: null,
+         });
       }
 
       const deleted = await locationModel.findOneAndDelete({
@@ -83,14 +106,24 @@ export const deleteLocationById = async (req: Request, res: Response) => {
       });
 
       if (!deleted) {
-         return res.status(404).json({ error: "Location not found" });
+         return res.status(404).json({
+            message: "Location not found",
+            result: false,
+            data: null,
+         });
       }
 
-      return res
-         .status(200)
-         .json({ message: "Location deleted successfully", data: deleted });
+      return res.status(200).json({
+         message: "Location deleted successfully",
+         result: true,
+         data: deleted,
+      });
    } catch (err) {
       console.error("Error deleting location:", err);
-      return res.status(500).json({ error: "Failed to delete location" });
+      res.status(500).json({
+         message: "Failed to delete location",
+         result: false,
+         data: null,
+      });
    }
 };

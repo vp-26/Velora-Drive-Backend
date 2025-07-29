@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import userRouter from "./user/userRouter";
 import errorHandler from "./middelwares/errorHandler";
 import carRouter from "./car/carRouter";
@@ -7,17 +8,20 @@ import bookingRouter from "./booking/bookingRoutes";
 import reviewRouter from "./review/reviewRouter";
 
 const app = express();
+
+app.use(
+   cors({
+      origin: "http://localhost:4200",
+      credentials: true,
+   })
+);
+
 app.use(express.json());
 
 app.get("/", (req, res, next) => {
    // const error = createHttpError(400, "somthing went wrong");
    // throw error;
    res.json({ message: "Hello..!" });
-   next();
-});
-
-app.use((req, res, next) => {
-   console.log(`[${req.method}] ${req.url}`);
    next();
 });
 

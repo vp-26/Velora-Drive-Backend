@@ -41,7 +41,6 @@ const userSchema = new mongoose.Schema<User>(
                ret.ownerId = ret.userId;
                delete ret.userId;
             }
-
             return ret;
          },
       },

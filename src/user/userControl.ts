@@ -4,7 +4,6 @@ import bcrypt from "bcrypt";
 import userModel from "./userModel";
 import { sign } from "jsonwebtoken";
 import { config } from "../config/config";
-import { User } from "./userTypes";
 import Counter from "../middelwares/counterModel";
 
 // Register
@@ -54,7 +53,11 @@ export const createUser = async (
          expiresIn: "7d",
       });
 
-      res.status(201).json({ accessToken: token });
+      res.status(201).json({
+         message: "User created successfully",
+         result: true,
+         data: { accessToken: token },
+      });
    } catch (err) {
       console.error("User Create Error:", err);
       return next(createHttpError(500, "Error creating user"));
@@ -73,32 +76,29 @@ export const loginUser = async (
       return next(createHttpError(400, "All fields are required"));
    }
 
-   const user = await userModel.findOne({ email: email });
    try {
+      const user = await userModel.findOne({ email: email });
       if (!user) {
          return next(createHttpError(400, "User not found."));
       }
-   } catch (err) {
-      return next(createHttpError(500, "Error while getting user."));
-   }
 
-   try {
       const isMatch = await bcrypt.compare(password, user.password);
       if (!isMatch) {
          return next(createHttpError(401, "Invalid email or password"));
       }
-   } catch (err) {
-      return next(createHttpError(500, "Something went wrong"));
-   }
 
-   try {
       const token = sign({ sub: user.userId }, config.jwtSecret as string, {
          expiresIn: "7d",
       });
 
-      res.status(201).json({ accessToken: token });
+      res.status(201).json({
+         message: "Login successful",
+         result: true,
+         data: { accessToken: token },
+      });
    } catch (err) {
-      return next(createHttpError(500, "Error while singing jwt user."));
+      console.error("Login Error:", err);
+      return next(createHttpError(500, "Error during login"));
    }
 };
 
@@ -123,14 +123,6 @@ export const updateUser = async (
             return next(createHttpError(400, "Email already in use"));
          }
       }
-
-      if (mobileNo && mobileNo !== user.mobileNo) {
-         const existingMobile = await userModel.findOne({ mobileNo });
-         if (existingMobile) {
-            return next(createHttpError(400, "Mobile number already in use"));
-         }
-      }
-
       user.name = name ?? user.name;
       user.userRole = userRole ?? user.userRole;
       user.mobileNo = mobileNo ?? user.mobileNo;
@@ -138,16 +130,71 @@ export const updateUser = async (
 
       if (password) {
          const hashedPassword = await bcrypt.hash(password, 10);
-         user.password = hashedPassword;
+         user.password = hashedPassword;  
       }
 
       await user.save();
-      res.status(200).json({ message: "User updated successfully" });
+
+      res.status(200).json({
+         message: "User updated successfully",
+         result: true,
+         data: null,
+      });
    } catch (err) {
       console.error("Update Error:", err);
       return next(createHttpError(500, "Error updating user"));
    }
 };
+
+// export const updateUser = async (
+//    req: Request,
+//    res: Response,
+//    next: NextFunction
+// ) => {
+//    const { userId, name, userRole, mobileNo, email, password } = req.body;
+
+//    if (!userId) {
+//       return next(createHttpError(400, "User ID is required"));
+//    }
+
+//    try {
+//       const user = await userModel.findOne({ userId: Number(userId) }); 
+//       if (!user) {
+//          return next(createHttpError(404, "User not found"));
+//       }
+
+//       // Check for email conflict
+//       if (email && email !== user.email) {
+//          const existingEmail = await userModel.findOne({ email });
+//          if (existingEmail) {
+//             return next(createHttpError(400, "Email already in use"));
+//          }
+//       }
+
+//       // Update fields conditionally
+//       user.name = name ?? user.name;
+//       user.userRole = userRole ?? user.userRole;
+//       user.mobileNo = mobileNo ?? user.mobileNo;
+//       user.email = email ?? user.email;
+
+//       if (password) {
+//          const hashedPassword = await bcrypt.hash(password, 10);
+//          user.password = hashedPassword;
+//       }
+
+//       await user.save();
+
+//       res.status(200).json({
+//          message: "User updated successfully",
+//          result: true,
+//          data: user,
+//       });
+//    } catch (err) {
+//       console.error("Update Error:", err);
+//       return next(createHttpError(500, "Error updating user"));
+//    }
+// };
+
 
 // Delete
 export const deleteUser = async (
@@ -164,7 +211,11 @@ export const deleteUser = async (
          return next(createHttpError(404, "User not found"));
       }
 
-      res.status(200).json({ message: "User deleted successfully" });
+      res.status(200).json({
+         message: "User deleted successfully",
+         result: true,
+         data: null,
+      });
    } catch (err) {
       console.error("Delete Error:", err);
       return next(createHttpError(500, "Error deleting user"));
@@ -178,14 +229,20 @@ export const getAllUsers = async (
    next: NextFunction
 ) => {
    try {
-      const users = await userModel.find().select("-password");
-      res.json(users);
+      const users = await userModel.find();
+      res.json({
+         message: users.length
+            ? "Users fetched successfully"
+            : "No users found",
+         result: true,
+         data: users,
+      });
    } catch (err) {
       return next(createHttpError(500, "Error fetching users"));
    }
 };
 
-// getUserbyid
+// getUserById
 export const getUserById = async (
    req: Request,
    res: Response,
@@ -194,15 +251,17 @@ export const getUserById = async (
    const { id } = req.params;
 
    try {
-      const user = await userModel
-         .findOne({ userId: Number(id) })
-         .select("-password");
+      const user = await userModel.findOne({ userId: Number(id) });
 
       if (!user) {
          return next(createHttpError(404, "User not found"));
       }
 
-      res.status(200).json(user);
+      res.status(200).json({
+         message: "User fetched successfully",
+         result: true,
+         data: user,
+      });
    } catch (err) {
       console.error("GetUserById Error:", err);
       return next(createHttpError(500, "Error fetching user"));

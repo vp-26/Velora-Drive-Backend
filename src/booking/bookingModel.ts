@@ -1,14 +1,18 @@
 import mongoose from "mongoose";
 
-const bookingSchema = new mongoose.Schema({
-   bookingId: Number,
-   carId: String,
-   customerId: String,
-   startDate: Date,
-   endDate: Date,
-   status: { type: String, default: "Pending" },
-   amount: Number,
-},{
+const bookingSchema = new mongoose.Schema(
+   {
+      bookingId: Number,
+      carId: Number,
+      customerId: Number,
+      startDate: Date,
+      endDate: Date,
+      fromLocation: String,
+      toLocation: String,
+      status: { type: String, default: "Pending" },
+      amount: Number,
+   },
+   {
       timestamps: true,
       toJSON: {
          transform: function (_doc, ret: any) {
@@ -17,6 +21,7 @@ const bookingSchema = new mongoose.Schema({
             return ret;
          },
       },
-   });
+   }
+);
 
 export default mongoose.model("Booking", bookingSchema);

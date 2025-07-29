@@ -19,7 +19,7 @@ bookingRouter.get(
    getBookingsByCustomerId
 );
 bookingRouter.post("/createNewBooking", createNewBooking);
-bookingRouter.put("/updateBooking/:id", updateBooking);
+bookingRouter.put("/updateBooking", updateBooking);
 bookingRouter.delete("/deleteBookingById/:id", deleteBookingById);
 
 export default bookingRouter;

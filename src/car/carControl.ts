@@ -262,7 +262,6 @@ export const updateCar = async (req: Request, res: Response) => {
          imageUrl = result.secure_url;
       }
 
-      // 🔁 Assign values with fallback to existing
       car.carName = carName || car.carName;
       car.carBrand = carBrand || car.carBrand;
       car.location = location || car.location;

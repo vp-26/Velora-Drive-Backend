@@ -1,41 +1,31 @@
-import mongoose from "mongoose";
+import mongoose, { Schema, Document } from "mongoose";
+import { Location } from "./locationTypes";
 
-const locationSchema = new mongoose.Schema(
+export interface LocationDocument extends Location, Document {}
+
+const LocationSchema: Schema = new Schema(
    {
-      locationId: {
-         type: Number,
-         unique: true,
-      },
-      city: {
-         type: String,
-         required: true,
-      },
-      title: {
-         type: String,
-         required: true,
-      },
-      pincode: {
-         type: String,
-         required: true,
-      },
-      name: {
-         type: String,
-         required: true,
-         unique: true,
-      },
+      locationId: { type: Number, required: true, unique: true },
+      city: { type: String, required: true },
+      name: { type: String, required: true },
+      title: { type: String, required: true },
+      pincode: { type: String, required: true },
    },
    {
       timestamps: true,
       toJSON: {
          transform: function (_doc, ret: any) {
             delete ret._id;
-            delete ret.name;
             delete ret.__v;
-
             return ret;
          },
       },
    }
 );
 
-export default mongoose.model("locations", locationSchema);
+const locationModel = mongoose.model<LocationDocument>(
+   "Location",
+   LocationSchema
+);
+
+export default locationModel;

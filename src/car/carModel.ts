@@ -51,7 +51,6 @@
 
 // export default mongoose.model<Car>("Car", carSchema);
 
-
 import mongoose from "mongoose";
 import { Car } from "./carTypes";
 
@@ -117,6 +116,14 @@ const carSchema = new mongoose.Schema<Car>(
       sunroof: {
          type: Boolean,
          required: true,
+      },
+      carType: {
+         type: String, 
+         required: true 
+      },
+      insurance: { 
+         type: Boolean, 
+         required: true 
       },
       rentalPricing: [
          {

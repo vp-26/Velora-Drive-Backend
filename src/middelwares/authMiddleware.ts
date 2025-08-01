@@ -8,7 +8,7 @@ export const authenticate = (
    next: NextFunction
 ) => {
    const authHeader = req.headers.authorization;
-   console.log("AUTH HEADER:", authHeader); // 👈 log here
+   console.log("AUTH HEADER:", authHeader); 
 
    if (!authHeader || !authHeader.startsWith("Bearer ")) {
       console.log("No Bearer Token Found");

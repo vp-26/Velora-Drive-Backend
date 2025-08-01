@@ -20,5 +20,7 @@ export interface Car {
    airCondition: boolean;
    petrolVehicle: boolean;
    sunroof: boolean;
+   carType: string;
+   insurance: boolean;
    rentalPricing: RentalPricing[];
 }

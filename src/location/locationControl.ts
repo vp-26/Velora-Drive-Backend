@@ -1,26 +1,22 @@
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import locationModel from "./locationModel";
 
 // GET all locations
-export const getAllLocations = async (_req: Request, res: Response) => {
+export const getAllLocations = async (_req: Request, res: Response, next: NextFunction) => {
    try {
-      const locations = await locationModel.find();
+      const locations = await locationModel.find().lean();
       res.status(200).json({
          message: "Locations fetched",
          result: true,
          data: locations,
       });
    } catch (error) {
-      res.status(500).json({
-         message: "Error fetching locations",
-         result: false,
-         data: [],
-      });
+      next(error); // pass to global error handler for logging
    }
 };
 
 // POST add new location
-export const addLocation = async (req: Request, res: Response) => {
+export const addLocation = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { locationId, city, name, title, pincode } = req.body;
 
@@ -35,7 +31,7 @@ export const addLocation = async (req: Request, res: Response) => {
       });
     }
 
-    const existing = await locationModel.findOne({ locationId });
+    const existing = await locationModel.findOne({ locationId }).lean();
     if (existing) {
       return res.status(409).json({
         message: "LocationId already exists",
@@ -53,16 +49,12 @@ export const addLocation = async (req: Request, res: Response) => {
       data: newLocation,
     });
   } catch (error) {
-    res.status(500).json({
-      message: "Error adding location",
-      result: false,
-      data: [],
-    });
+    next(error);
   }
 };
 
 // DELETE location by locationId
-export const deleteLocationById = async (req: Request, res: Response) => {
+export const deleteLocationById = async (req: Request, res: Response, next: NextFunction) => {
    try {
       const { id } = req.params;
       const deleted = await locationModel.findOneAndDelete({
@@ -79,10 +71,6 @@ export const deleteLocationById = async (req: Request, res: Response) => {
          data: deleted,
       });
    } catch (error) {
-      res.status(500).json({
-         message: "Error deleting location",
-         result: false,
-         data: [],
-      });
+      next(error);
    }
 };

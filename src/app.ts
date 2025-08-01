@@ -15,21 +15,14 @@ app.use(
       credentials: true,
    })
 );
-
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
+// app.use(express.json());
 
 app.use((req, res, next) => {
   console.log(`${req.method} ${req.url}`);
   next();
 });
 
-
-app.get("/", (req, res, next) => {
-   // const error = createHttpError(400, "somthing went wrong");
-   // throw error;
-   res.json({ message: "Hello..!" });
-   next();
-});
 
 app.use("/api/car-rent/users", userRouter);
 app.use("/api/car-rent/cars", carRouter);

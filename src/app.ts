@@ -7,6 +7,7 @@ import locationRouter from "./location/locationRouter";
 import bookingRouter from "./booking/bookingRoutes";
 import reviewRouter from "./review/reviewRouter";
 import brandRouter from "./carBrand/brandRouter";
+import carModelRouter from "./carModels/carmodelRouter";
 
 const app = express();
 
@@ -31,6 +32,7 @@ app.use("/api/car-rent/location", locationRouter);
 app.use("/api/car-rent/booking", bookingRouter);
 app.use("/api/car-rent/review", reviewRouter);
 app.use("/api/car-rent/brands", brandRouter);
+app.use("/api/car-rent/car-model", carModelRouter);
 
 app.use(errorHandler);
 export default app;

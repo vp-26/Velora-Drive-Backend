@@ -3,11 +3,13 @@ import cors from "cors";
 import userRouter from "./user/userRouter";
 import errorHandler from "./middelwares/errorHandler";
 import carRouter from "./car/carRouter";
-import locationRouter from "./location/locationRouter";
 import bookingRouter from "./booking/bookingRoutes";
-import reviewRouter from "./review/reviewRouter";
 import brandRouter from "./carBrand/brandRouter";
 import carModelRouter from "./carModels/carmodelRouter";
+import carTypeRouter from "./carTypes/router";
+import razorpayRoutes from "./payment/razorpayRoutes";
+import forgotRoutes from "./forgot-password/forgotRoutes";
+import enquiryRoutes from "./enquiry/enquiryRoutes";
 
 const app = express();
 
@@ -28,11 +30,12 @@ app.use((req, res, next) => {
 
 app.use("/api/car-rent/users", userRouter);
 app.use("/api/car-rent/cars", carRouter);
-app.use("/api/car-rent/location", locationRouter);
 app.use("/api/car-rent/booking", bookingRouter);
-app.use("/api/car-rent/review", reviewRouter);
 app.use("/api/car-rent/brands", brandRouter);
 app.use("/api/car-rent/car-model", carModelRouter);
-
+app.use("/api/car-rent/cartypes", carTypeRouter);
+app.use("/api/car-rent/razorpay", razorpayRoutes);
+app.use("/api/car-rent/forgot", forgotRoutes);
+app.use("/api/car-rent/enquiries", enquiryRoutes);
 app.use(errorHandler);
 export default app;

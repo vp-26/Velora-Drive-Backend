@@ -1,29 +1,22 @@
-export interface IBooking {
-   bookingId: number;
-   carId: number;
-   customerId: number;
-   startDate: Date;
-   endDate: Date;
-   fromLocation: string;
-   toLocation: string;
-   amount: number;
-   status: "Pending" | "Confirmed" | "Cancelled";
-}
-
 export interface CreateBookingBody {
    carId: number;
    customerId: number;
-   startDate: Date | string;
-   endDate: Date | string;
-   amount: number;
+   destination: string;
+   startDate: string | Date;
+   endDate: string | Date;
+   price: number; 
+   bookingReason?: string | null;
 }
 
 export interface UpdateBookingBody {
    bookingId: number;
    carId?: number;
    customerId?: number;
-   startDate?: Date | string;
-   endDate?: Date | string;
-   amount?: number;
-   status?: "Pending" | "Confirmed" | "Cancelled";
+   bookingReason?: string | null;
+   destination?: string;
+   startDate?: string | Date;
+   endDate?: string | Date;
+   price?: number;
+   status?: "Pending" | "Confirmed" | "Cancelled" | "Complete";
+   totalDays?: number;
 }

@@ -8,11 +8,12 @@ import {
    updateBooking,
    deleteBookingById,
 } from "./bookingControl";
+import { updateBookingStatus } from "../middelwares/bookingCron";
 
 const bookingRouter = express.Router();
 
-bookingRouter.get("/getAllBookings", getAllBookings);
-bookingRouter.get("/getBookingById/:id", getBookingById);
+bookingRouter.get("/getAllBookings",updateBookingStatus, getAllBookings);
+bookingRouter.get("/getBookingById/:id",updateBookingStatus, getBookingById);
 bookingRouter.get("/getAllBookingsByCarId/:carId", getBookingsByCarId);
 bookingRouter.get(
    "/getBookingsByCustomerId/:customerId",

@@ -7,9 +7,10 @@ import {
    getCarById,
    updateCar,
    deleteCar,
-   getCarsByOwnerId,
    getCarsByLocation,
    searchCarsByLocation,
+   getCarsByBrandId,
+   getCarsByModelId
 } from "./carControl";
 
 const carRouter = express.Router();
@@ -24,8 +25,10 @@ carRouter.delete("/deleteCar/:id", deleteCar);
 carRouter.put("/updateCar", upload.single("image"), updateCar);
 carRouter.get("/getAllCars", getAllCars);
 carRouter.get("/getCarById/:id", getCarById);
-carRouter.get("/getCarsByOwnerId/:ownerId", getCarsByOwnerId);
 carRouter.get("/getCarsByLocation/:location", getCarsByLocation);
 carRouter.get("/searchCarsByLocation/:key", searchCarsByLocation);
+carRouter.get("/getCarsByBrandId/:brandId", getCarsByBrandId);
+carRouter.get("/getCarsByModelId/:modelId", getCarsByModelId);
+
 
 export default carRouter;

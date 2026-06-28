@@ -15,39 +15,18 @@ export const createCar = async (
       if (!file) return res.status(400).json({ error: "Image required" });
 
       const {
-         carName,
-         carBrand,
-         locationId,
-         carNumber,
-         description,
-         ownerId,
+         brandId,
+         modelId,
          doors,
          passengers,
          transmission,
-         luggage,
          airCondition,
          petrolVehicle,
          sunroof,
          rentalPricing,
-         carType,
          insurance,
+         isActive,
       } = req.body;
-
-      const existingCar = await carModel.findOne({ carNumber }).lean();
-      if (existingCar) {
-         if (
-            existingCar.carBrand === carBrand &&
-            existingCar.carName === carName
-         ) {
-            return res.status(400).json({
-               error: "Car with the same number, brand, and name already exists",
-            });
-         } else {
-            return res.status(400).json({
-               error: "Car number already exists with different brand or name",
-            });
-         }
-      }
 
       const filePath = path.resolve(
          __dirname,
@@ -76,23 +55,18 @@ export const createCar = async (
 
       const newCar = new carModel({
          carId,
-         carName,
-         carBrand,
-         locationId,
-         carNumber,
-         description,
-         ownerId: Number(ownerId),
+         brandId: Number(brandId),
+         modelId: Number(modelId),
          image: result.secure_url,
          doors: Number(doors),
          passengers: Number(passengers),
          transmission,
-         luggage: Number(luggage),
          airCondition: airCondition === "true" || airCondition === true,
          petrolVehicle: petrolVehicle === "true" || petrolVehicle === true,
          sunroof: sunroof === "true" || sunroof === true,
-         carType,
          insurance: insurance === "true" || insurance === true,
          rentalPricing: parsedPricing || [],
+         isActive: isActive !== undefined ? isActive : true,
       });
 
       await newCar.save();
@@ -117,27 +91,22 @@ export const updateCar = async (
    try {
       const {
          carId,
-         carName,
-         carBrand,
-         locationId,
-         carNumber,
-         description,
-         ownerId,
+         brandId,
+         modelId,
          doors,
          passengers,
          transmission,
-         luggage,
          airCondition,
          petrolVehicle,
          sunroof,
          rentalPricing,
-         carType,
          insurance,
+         isActive,
       } = req.body;
 
-      if (!carId || !ownerId) {
+      if (!carId) {
          return res.status(400).json({
-            message: "carId and ownerId are required",
+            message: "carId is required",
             result: false,
             data: [],
          });
@@ -150,23 +119,6 @@ export const updateCar = async (
             result: false,
             data: [],
          });
-      }
-
-      if (carNumber && carNumber !== car.carNumber) {
-         const existingCar = await carModel
-            .findOne({
-               carNumber,
-               carId: { $ne: Number(carId) },
-            })
-            .lean();
-
-         if (existingCar) {
-            return res.status(400).json({
-               message: "Another car with this car number already exists",
-               result: false,
-               data: [],
-            });
-         }
       }
 
       let image = car.image;
@@ -191,24 +143,19 @@ export const updateCar = async (
             : rentalPricing;
 
       Object.assign(car, {
-         carName: carName || car.carName,
-         carBrand: carBrand || car.carBrand,
-         locationId: locationId || car.locationId,
-         carNumber: carNumber || car.carNumber,
-         description: description || car.description,
+         brandId: brandId !== undefined ? Number(brandId) : car.brandId,
+         modelId: modelId !== undefined ? Number(modelId) : car.modelId,
          image,
-         ownerId: Number(ownerId),
          doors: doors !== undefined ? Number(doors) : car.doors,
          passengers:
             passengers !== undefined ? Number(passengers) : car.passengers,
          transmission: transmission || car.transmission,
-         luggage: luggage !== undefined ? Number(luggage) : car.luggage,
          airCondition: airCondition === "true" || airCondition === true,
          petrolVehicle: petrolVehicle === "true" || petrolVehicle === true,
          sunroof: sunroof === "true" || sunroof === true,
-         carType: carType || car.carType,
          insurance: insurance === "true" || insurance === true,
          rentalPricing: parsedPricing || car.rentalPricing,
+         isActive: isActive !== undefined ? isActive : car.isActive,
       });
 
       await car.save();
@@ -282,25 +229,6 @@ export const deleteCar = async (
    }
 };
 
-// GET cars by ownerId
-export const getCarsByOwnerId = async (
-   req: Request,
-   res: Response,
-   next: NextFunction
-) => {
-   try {
-      const { ownerId } = req.params;
-      const cars = await carModel.find({ ownerId: Number(ownerId) }).lean();
-      res.status(200).json({
-         message: "Cars fetched",
-         result: true,
-         data: cars,
-      });
-   } catch (error) {
-      next(error);
-   }
-};
-
 // GET cars by locationId
 export const getCarsByLocation = async (
    req: Request,
@@ -339,6 +267,53 @@ export const searchCarsByLocation = async (
       // Assuming you have locationName field in car or you join with location collection
       const cars = await carModel.find({ locationName: regex }).lean();
       res.status(200).json({ message: "Cars found", result: true, data: cars });
+   } catch (error) {
+      next(error);
+   }
+};
+
+// GET cars by brandId
+export const getCarsByBrandId = async (
+   req: Request,
+   res: Response,
+   next: NextFunction
+) => {
+   try {
+      const { brandId } = req.params;
+
+      if (!brandId) {
+         return res.status(400).json({
+            message: "brandId is required",
+            result: false,
+            data: [],
+         });
+      }
+
+      const cars = await carModel.find({ brandId: Number(brandId) }).lean();
+
+      res.status(200).json({
+         message: "Cars fetched by brandId",
+         result: true,
+         data: cars,
+      });
+   } catch (error) {
+      next(error);
+   }
+};
+
+// getCarsByModelId
+export const getCarsByModelId = async (
+   req: Request,
+   res: Response,
+   next: NextFunction
+) => {
+   try {
+      const { modelId } = req.params;
+      const cars = await carModel.find({ modelId: modelId });
+      res.status(200).json({
+         success: true,
+         data: cars,
+      });
    } catch (error) {
       next(error);
    }

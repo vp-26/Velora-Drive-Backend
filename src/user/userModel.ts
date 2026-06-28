@@ -12,10 +12,6 @@ const userSchema = new mongoose.Schema<User>(
          type: String,
          required: true,
       },
-      userRole: {
-         type: String,
-         required: true,
-      },
       mobileNo: {
          type: Number,
          required: true,
@@ -29,6 +25,22 @@ const userSchema = new mongoose.Schema<User>(
          type: String,
          required: true,
       },
+      dob: {
+         type: String,
+         required: true,
+      },
+      aadhaarPhoto: {
+         type: String,
+         default: null,
+      },
+      licencePhoto: {
+         type: String,
+         default: null,
+      },
+      customerPhoto: {
+         type: String,
+         default: null,
+      },
    },
    {
       timestamps: true,
@@ -36,11 +48,6 @@ const userSchema = new mongoose.Schema<User>(
          transform: function (_doc, ret: any) {
             delete ret._id;
             delete ret.__v;
-
-            if (ret.userRole === "CarOwner") {
-               ret.ownerId = ret.userId;
-               delete ret.userId;
-            }
             return ret;
          },
       },

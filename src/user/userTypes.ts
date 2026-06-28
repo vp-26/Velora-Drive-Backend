@@ -1,8 +1,11 @@
 export interface User {
    userId: number;
    name: string;
-   userRole: string;
    mobileNo: number;
    email: string;
    password: string;
+   dob: string;
+   aadhaarPhoto?: string;
+   licencePhoto?: string;
+   customerPhoto?: string;
 }

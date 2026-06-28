@@ -19,7 +19,7 @@ export const authenticate = (
 
    try {
       const decoded = jwt.verify(token, config.jwtSecret as string);
-      console.log("DECODED:", decoded); // 👈 log here
+      console.log("DECODED:", decoded);
       req.user = decoded;
       next();
    } catch (err) {

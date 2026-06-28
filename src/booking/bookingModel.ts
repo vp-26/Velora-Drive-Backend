@@ -5,12 +5,16 @@ const bookingSchema = new mongoose.Schema(
       bookingId: Number,
       carId: Number,
       customerId: Number,
-      startDate: Date,
-      endDate: Date,
-      fromLocation: String,
-      toLocation: String,
+
+      bookingReason: { type: String, default: null },
+      destination: { type: String, required: true },
+
+      startDate: { type: Date, required: true },
+      endDate: { type: Date, required: true },
+      totalDays: { type: Number, default: 1 },
+      price: { type: Number, required: true },
+
       status: { type: String, default: "Pending" },
-      amount: Number,
    },
    {
       timestamps: true,

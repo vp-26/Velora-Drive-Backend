@@ -4,7 +4,7 @@ import connectDB from "./src/config/db";
 
 const server = async () => {
    await connectDB();
-   const port = config.port || 5000;
+   const port = config.port;
 
    app.listen(port, () => {
       console.log(`Listening on port:${port}`);
